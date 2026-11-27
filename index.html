@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>식량작물 영농승계 과정의 어려움에 관한 본 조사</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Web Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#F2F7F4',
+              100: '#DCECE3',
+              200: '#B8D9C7',
+              500: '#2E6F4E',
+              600: '#24583E',
+              700: '#1B4332',
+              800: '#133024',
+              900: '#0B1D16',
+            },
+            rice: {
+              50: '#FDFBF7',
+              100: '#F8F2E4',
+              200: '#EFE1C3',
+              600: '#B7791F',
+              700: '#975A16',
+              800: '#744210',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F5F0;
+      color: #1E293B;
+      word-break: keep-all;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-card {
+      transition: all 0.15s ease-in-out;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+    .fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .matrix-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-forest-100 selection:text-forest-900">
+
+  <!-- 상단 고정 진행바 및 상태 툴바 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-2xs">
+    <div id="header-inner" class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2 transition-all duration-200">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-forest-700 text-white font-bold text-sm shrink-0 shadow-2xs">
+          농
+        </span>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rice-100 text-rice-800 border border-rice-200">본 조사</span>
+            <p class="text-xs font-bold text-forest-800 truncate">식량작물 영농승계 과정의 어려움 조사</p>
+          </div>
+          <p id="header-step-label" class="text-xs text-slate-500 truncate mt-0.5">조사 안내 및 참여 동의</p>
+        </div>
+      </div>
+
+      <!-- 우측 안내 배지 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>익명 보장 · 약 7~9분 소요</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 진행률 바 -->
+    <div class="w-full bg-stone-100 h-1.5 overflow-hidden">
+      <div id="progress-bar" class="bg-forest-600 h-full transition-all duration-300 ease-out" style="width: 7%;"></div>
+    </div>
+  </header>
+
+  <!-- 배포 전 미리보기 점검용 단계 이동 바 (PREVIEW_MODE = true 일 때만 표시) -->
+  <div id="preview-toolbar-container"></div>
+
+  <!-- 알림 토스트 배너 -->
+  <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-rose-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium fade-in">
+    <svg class="w-5 h-5 shrink-0 text-rose-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.53A1.75 1.75 0 003.4 21h17.2a1.75 1.75 0 001.51-2.61l-8.4-14.53a1.75 1.75 0 00-3.02 0z" />
+    </svg>
+    <span id="toast-message">필수 문항에 응답해 주세요.</span>
+  </div>
+
+  <!-- 메인 설문 컨테이너 -->
+  <main id="main-container" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-6 sm:py-8 transition-all duration-200">
+    <div id="survey-app"></div>
+  </main>
+
+  <!-- 푸터 -->
+  <footer id="survey-footer" class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 space-y-1 transition-all duration-200">
+    <p class="font-medium text-slate-600">주관기관: 국립순천대학교 농업경제학과 농업정책연구실 (연구책임자: 엄지범 교수)</p>
+    <p>본 조사는 통계법 제33조에 따라 비밀이 엄격히 보호되며, 학술 및 정책 연구 목적 외에는 사용되지 않습니다.</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 0. 배포 설정 및 미리보기 점검 모드 제어
+    // ※ 실제 응답자에게 배포하시기 전에는 PREVIEW_MODE 를 false 로 바꿔주세요!
+    // =========================================================================
+    const PREVIEW_MODE = true;
+    const GOOGLE_SCRIPT_URL = "";
+
+    // 미리보기 모드일 때 필수입력 건너뛰기 허용 여부 (화면 상단 토글로도 전환 가능)
+    let previewBypass = PREVIEW_MODE;
+    let previewToolbarCollapsed = false;
+
+    // =========================================================================
+    // 1. 설문 문항 데이터 정의
+    // =========================================================================
+    const SIDO_LIST = [
+      '경기도', '강원특별자치도', '충청북도', '충청남도',
+      '전북특별자치도', '전라남도', '경상북도', '경상남도',
+      '제주특별자치도', '세종특별자치시', '서울특별시', '부산광역시',
+      '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시'
+    ];
+
+    const CROP_OPTIONS = [
+      { value: '벼', label: '벼 (논벼·밭벼 등 수도작)', isFoodCrop: true },
+      { value: '맥류', label: '맥류 (보리·밀·귀리 등)', isFoodCrop: true },
+      { value: '두류', label: '두류 (콩·팥·녹두 등)', isFoodCrop: true },
+      { value: '서류', label: '서류 (감자·고구마 등)', isFoodCrop: true },
+      { value: '잡곡', label: '잡곡류 (옥수수·수수·조·기장 등)', isFoodCrop: true },
+      { value: '해당 없음', label: '해당 없음 (시설원예·과수·축산·특용작물 등 비식량작물)', isFoodCrop: false }
+    ];
+
+    const Q2_STAGES = [
+      {
+        value: '1',
+        title: '① 영농 참여·수련기',
+        shortTitle: '영농 참여·수련기',
+        desc: '정기적으로 일하며 배웠고, 주요 결정과 손익은 이전 세대가 주로 책임졌다.'
+      },
+      {
+        value: '2',
+        title: '② 부분승계기',
+        shortTitle: '부분승계기',
+        desc: '일부 필지나 작목을 내 책임으로 경영하거나, 농장의 주요 결정을 이전 세대와 나누어 맡았다.'
+      },
+      {
+        value: '3',
+        title: '③ 경영승계 완료기',
+        shortTitle: '경영승계 완료기',
+        desc: '가족농 전체의 주요 결정과 손익을 내가 주로 책임졌다.'
+      }
+    ];
+
+    const Q3_TASKS = [
+      { id: 'q3_1', label: '농지 임차·이용', sub: '논·밭 임대차 계약, 경작 필지 확보 및 이용 결정' },
+      { id: 'q3_2', label: '작목 선택·작업계획', sub: '품종 선택, 파종·이앙·방제·수확 시기 및 농작업 계획' },
+      { id: 'q3_3', label: '농기계 투자', sub: '트랙터·콤바인·이앙기 등 주요 농기계 구입 및 교체 결정' },
+      { id: 'q3_4', label: '출하·판매', sub: 'RPC·농협 수매, 산지유통인, 직거래 등 판매처 및 출하 결정' },
+      { id: 'q3_5', label: '영농비 지출', sub: '종자·비료·농약·면세유·인건비 등 영농 자금 집행 결정' }
+    ];
+
+    const Q3_DECISION_MAKERS = [
+      { value: '1', label: '이전 세대' },
+      { value: '2', label: '공동' },
+      { value: '3', label: '본인' },
+      { value: '4', label: '기타' },
+      { value: '5', label: '해당 없음' }
+    ];
+
+    const Q3_SETTLEMENT_OPTIONS = [
+      { value: '1', label: '이전 세대' },
+      { value: '2', label: '이전 세대와 본인 공동' },
+      { value: '3', label: '본인' },
+      { value: '4', label: '기타' },
+      { value: '5', label: '판단하기 어려움' }
+    ];
+
+    // 8개 핵심 경영애로 (DEMATEL 요인: 8×8 = 56개 쌍대 평가)
+    const FACTORS = [
+      {
+        id: 1,
+        numCircle: '①',
+        name: '승계 시기·범위 문제',
+        shortName: '승계 시기·범위',
+        desc: '언제, 농장의 어느 부분을 넘겨받을지 분명하지 않음'
+      },
+      {
+        id: 2,
+        numCircle: '②',
+        name: '재배방식 조율 문제',
+        shortName: '재배방식 조율',
+        desc: '작목 선택이나 재배방법에 대해 이전 세대와 의견을 모으기 어려움'
+      },
+      {
+        id: 3,
+        numCircle: '③',
+        name: '경영정보 문제',
+        shortName: '경영정보 확인',
+        desc: '맡은 일에 필요한 생산비·판매가격·정산내역을 확인하기 어려움'
+      },
+      {
+        id: 4,
+        numCircle: '④',
+        name: '일손 부족 문제',
+        shortName: '일손 부족',
+        desc: '파종·방제·수확 등 농번기에 일손을 구하기 어려움'
+      },
+      {
+        id: 5,
+        numCircle: '⑤',
+        name: '영농비 조달 문제',
+        shortName: '영농비 조달',
+        desc: '영농비를 지급할 때 농장 전체에서 쓸 돈이 부족함'
+      },
+      {
+        id: 6,
+        numCircle: '⑥',
+        name: '설비투자 합의',
+        shortName: '설비투자 합의',
+        desc: '농기계 교체나 시설 투자 여부를 두고 이전 세대와 합의하기 어려움'
+      },
+      {
+        id: 7,
+        numCircle: '⑦',
+        name: '경영판단 존중 문제',
+        shortName: '경영판단 존중',
+        desc: '내가 맡기로 한 일에서도 이전 세대가 내 판단을 받아들이지 않음'
+      },
+      {
+        id: 8,
+        numCircle: '⑧',
+        name: '결정권한범위 문제',
+        shortName: '결정권한범위',
+        desc: '내가 어디까지 스스로 결정할 수 있는지 권한 범위가 분명하지 않음'
+      }
+    ];
+
+    const DEMATEL_SCALE = [
+      { value: '0', codeLabel: '0', textLabel: '영향 없음', badgeClass: 'bg-slate-100 text-slate-700 border-slate-300' },
+      { value: '1', codeLabel: '1', textLabel: '약함', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+      { value: '2', codeLabel: '2', textLabel: '보통', badgeClass: 'bg-teal-100 text-teal-900 border-teal-400' },
+      { value: '3', codeLabel: '3', textLabel: '강함', badgeClass: 'bg-forest-600 text-white border-forest-700' },
+      { value: '4', codeLabel: '4', textLabel: '매우 강함', badgeClass: 'bg-forest-800 text-white border-forest-900' },
+      { value: '9', codeLabel: '?', textLabel: '판단 어려움', badgeClass: 'bg-amber-100 text-amber-900 border-amber-400' }
+    ];
+
+    // 문항 6: 영농승계 과정에서 가장 필요했던 지원 (우선순위 1~3순위 복수응답)
+    const Q6_SUPPORT_OPTIONS = [
+      {
+        value: '1',
+        title: '가족 간 승계계획 수립 지원',
+        desc: '승계 일정, 역할 분담, 경영권 이전을 함께 논의하는 상담이나 조정'
+      },
+      {
+        value: '2',
+        title: '현장실습과 경영 인수 지원',
+        desc: '재배기술을 익히고 생산비·판매·정산 등 농장 운영을 넘겨받는 데 필요한 지도'
+      },
+      {
+        value: '3',
+        title: '농지 확보 지원',
+        desc: '농지 이전, 임대차 승계 또는 대체 농지 확보 지원'
+      },
+      {
+        value: '4',
+        title: '영농자금 지원',
+        desc: '운영비, 농기계 구입비, 시설 투자비 등에 필요한 융자나 보조'
+      },
+      {
+        value: '5',
+        title: '농번기 작업 지원',
+        desc: '인력 알선, 농작업 대행 또는 농기계 공동이용'
+      },
+      {
+        value: '6',
+        title: '자산 이전 절차 지원',
+        desc: '상속·증여, 세금, 명의 변경에 관한 상담과 절차 안내'
+      },
+      {
+        value: '7',
+        title: '이전 세대의 은퇴 지원',
+        desc: '부모님 등 이전 세대의 은퇴 준비와 노후소득 지원'
+      },
+      {
+        value: '8',
+        title: '기타 (직접 기재)',
+        desc: '위 항목 외에 가장 필요했던 정책이나 현장 지원 내용을 직접 적어 주십시오.'
+      },
+      {
+        value: '9',
+        title: '특별히 필요했던 지원이 없었음',
+        desc: '영농승계 과정에서 별도의 정책 지원이 특별히 필요하지 않았음 (선택 시 1~3순위 해제)'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 상태 관리 (State)
+    // =========================================================================
+    let currentStep = 0;
+    let exitReason = ''; // 'decline' | 'ineligible'
+    let submissionStatus = 'idle'; // 'idle' | 'submitting' | 'success' | 'no_url' | 'error'
+    let submissionErrorMsg = '';
+    const openGlossary = {};
+
+    // 8x8 매트릭스 현재 선택된 셀 (기본값: ① 원인 -> ② 결과)
+    let activeCell = { src: 1, dst: 2 };
+    let autoAdvanceCell = true;
+
+    const formData = {
+      consent: '', // 'agree' | 'decline'
+      q1_age: '',
+      q1_sido: '',
+      q1_sigungu: '',
+      q1_harvest_year: '2026', // '2026' (올해) | '2025' (작년)
+      q1_gender: '', // '1'=남성, '2'=여성, '9'=응답하지 않음
+      q1_participated: '', // 'yes' | 'no'
+      q1_crop: '',
+      q1_crop_detail: '',
+      q1_area: '',
+      q1_unit: 'ha', // 'ha' | '평'
+      q1_start_work_year: '',
+      q1_start_work_unknown: false,
+      q1_first_decision_status: 'year', // 'year' | 'not_yet' | 'unknown'
+      q1_first_decision_year: '',
+      q2_stage: '', // '1' | '2' | '3'
+      q3: {
+        q3_1: '',
+        q3_2: '',
+        q3_3: '',
+        q3_4: '',
+        q3_5: ''
+      },
+      q3_settlement: '', // '1' | '2' | '3' | '4' | '5'
+      dematel: {}, // 'D_1_to_2' -> '0'|'1'|'2'|'3'|'4'|'9' (총 56개 쌍)
+      q6_support_ranks: [], // 순서대로 최대 3개 ['1'..'8']
+      q6_support_none: false, // 9번 선택 시 true
+      q6_support_etc: '',
+      reward_phone: '', // 커피 쿠폰 발송용 휴대전화 번호 (선택)
+      reward_skip: false // 쿠폰 수령 안 함(건너뛰기) 체크 상태
+    };
+
+    // =========================================================================
+    // 3. 미리보기 점검 바 및 샘플 데이터 채우기 기능
+    // =========================================================================
+    function renderPreviewToolbar() {
+      const container = document.getElementById('preview-toolbar-container');
+      if (!PREVIEW_MODE) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const stepTabs = [
+        { step: 0, label: '0. 안내·동의' },
+        { step: 1, label: '1. 기본정보' },
+        { step: 2, label: '2. 승계·결정권' },
+        { step: 3, label: '3. 8대 애로 정의' },
+        { step: 4, label: '4. 8×8 인과표' },
+        { step: 5, label: '5. 지원·쿠폰' },
+        { step: 6, label: '6. 완료화면' }
+      ];
+
+      container.innerHTML = `
+        <div class="bg-amber-50 border-b border-amber-300 text-amber-950 shadow-2xs">
+          <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-extrabold tracking-tight">
+                  배포 전 미리보기 모드
+                </span>
+                <span class="text-xs font-semibold text-amber-900 hidden sm:inline">
+                  원하는 단계를 클릭해 바로 이동할 수 있습니다. (배포 시 코드 상단 <code class="bg-amber-200/70 px-1 rounded">PREVIEW_MODE = false</code> 변경)
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-950 bg-white/80 px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    ${previewBypass ? 'checked' : ''}
+                    onchange="previewBypass = this.checked; renderPreviewToolbar();"
+                    class="rounded text-amber-600 focus:ring-amber-500"
+                  />
+                  <span>미리보기 모드 (필수입력 건너뛰기 허용)</span>
+                </label>
+
+                <button
+                  type="button"
+                  onclick="fillSampleData()"
+                  class="px-2.5 py-1 rounded-lg bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                >
+                  샘플 데이터 자동채우기
+                </button>
+
+                <button
+                  type="button"
+                  onclick="previewToolbarCollapsed = !previewToolbarCollapsed; renderPreviewToolbar();"
+                  class="px-2 py-1 rounded-lg border border-amber-300 bg-white/70 hover:bg-white text-[11px] font-bold text-amber-900 cursor-pointer"
+                >
+                  ${previewToolbarCollapsed ? '단계 탭 펼치기 ▼' : '접기 ▲'}
+                </button>
+              </div>
+            </div>
+
+            ${!previewToolbarCollapsed ? `
+              <div class="mt-2 pt-2 border-t border-amber-200/80 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <span class="text-[11px] font-bold text-amber-800 shrink-0 mr-1">단계 바로가기:</span>
+                ${stepTabs.map(t => {
+                  const isActive = currentStep === t.step;
+                  return `
+                    <button
+                      type="button"
+                      onclick="jumpToPreviewStep(${t.step})"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 transition cursor-pointer ${
+                        isActive
+                          ? 'bg-amber-700 text-white shadow-2xs'
+                          : 'bg-white hover:bg-amber-100 text-amber-950 border border-amber-300'
+                      }"
+                    >
+                      ${t.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function jumpToPreviewStep(targetStep) {
+      if (targetStep === 6 && submissionStatus === 'idle') {
+        submissionStatus = 'no_url';
+      }
+      goToStep(targetStep);
+    }
+
+    function fillSampleData() {
+      formData.consent = 'agree';
+      formData.q1_age = '34';
+      formData.q1_sido = '전라남도';
+      formData.q1_sigungu = '순천시';
+      formData.q1_harvest_year = '2026';
+      formData.q1_gender = '1';
+      formData.q1_participated = 'yes';
+      formData.q1_crop = '벼';
+      formData.q1_crop_detail = '논벼(신동진)';
+      formData.q1_area = '4.5';
+      formData.q1_unit = 'ha';
+      formData.q1_start_work_year = '2020';
+      formData.q1_start_work_unknown = false;
+      formData.q1_first_decision_status = 'year';
+      formData.q1_first_decision_year = '2023';
+      formData.q2_stage = '2';
+      formData.q3 = {
+        q3_1: '2',
+        q3_2: '3',
+        q3_3: '1',
+        q3_4: '2',
+        q3_5: '2'
+      };
+      formData.q3_settlement = '2';
+
+      // 8x8 (56쌍) 현실적인 테스트 점수 자동 채우기
+      const sampleScores = ['0', '1', '2', '3', '4', '2', '1', '3', '0', '2'];
+      getAllMatrixPairs().forEach((p, idx) => {
+        const key = `D_${p.src}_to_${p.dst}`;
+        formData.dematel[key] = sampleScores[(p.src * 3 + p.dst + idx) % sampleScores.length];
+      });
+
+      formData.q6_support_none = false;
+      formData.q6_support_ranks = ['1', '3', '4'];
+      formData.q6_support_etc = '';
+      formData.reward_phone = '010-1234-5678';
+      formData.reward_skip = false;
+
+      render();
+      showToast('모든 단계에 샘플 응답(8×8 56칸 포함)을 자동으로 채웠습니다.');
+    }
+
+    // =========================================================================
+    // 4. 유틸리티 및 UI 헬퍼 함수
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3800);
+    }
+
+    function toggleGlossary(key) {
+      openGlossary[key] = !openGlossary[key];
+      render();
+    }
+
+    function getRefYearPhrase() {
+      return formData.q1_harvest_year === '2025' ? '작년(2025년)' : '올해(2026년)';
+    }
+
+    function attachSubjectParticle(word) {
+      if (!word) return '가';
+      const lastChar = word.trim().slice(-1);
+      const code = lastChar.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        const jong = (code - 0xAC00) % 28;
+        return jong > 0 ? '이' : '가';
+      }
+      return '가';
+    }
+
+    function formatPhoneNumber(raw) {
+      const digits = String(raw || '').replace(/\D/g, '').slice(0, 11);
+      if (digits.length <= 3) return digits;
+      if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+      return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+    }
+
+    function handlePhoneInput(inputEl) {
+      const formatted = formatPhoneNumber(inputEl.value);
+      formData.reward_phone = formatted;
+      if (formatted.length > 0 && formData.reward_skip) {
+        formData.reward_skip = false;
+        render();
+        const nextInput = document.getElementById('reward-phone-input');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(formatted.length, formatted.length);
+        }
+        return;
+      }
+      inputEl.value = formatted;
+    }
+
+    function toggleRewardSkip() {
+      formData.reward_skip = !formData.reward_skip;
+      if (formData.reward_skip) {
+        formData.reward_phone = '';
+      }
+      render();
+    }
+
+    function renderContextReminderBanner() {
+      if (!formData.q1_harvest_year) return '';
+      const cropName = formData.q1_crop_detail.trim()
+        ? `${formData.q1_crop}(${formData.q1_crop_detail.trim()})`
+        : (formData.q1_crop || '식량작물');
+      const areaText = formData.q1_area ? ` (${formData.q1_area}${formData.q1_unit})` : '';
+      const stageObj = Q2_STAGES.find(s => s.value === formData.q2_stage);
+      const yearLabel = getRefYearPhrase();
+      return `
+        <div class="bg-rice-100/95 border border-rice-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2 text-rice-800 font-bold">
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-rice-700 text-white text-[11px]">기준 농사</span>
+            <span>${yearLabel} · ${cropName}${areaText}</span>
+            ${stageObj ? `<span class="px-2 py-0.5 rounded bg-white text-forest-800 border border-rice-200">${stageObj.shortTitle}</span>` : ''}
+          </div>
+          <span class="text-[11px] text-rice-700 font-medium">※ 위 기준 연도 농사 상황을 떠올리며 답해 주세요</span>
+        </div>
+      `;
+    }
+
+    function updateHeaderProgress() {
+      const stepLabels = {
+        0: '조사 안내 및 참여 동의',
+        1: '1 / 5단계 · 참여 및 기준 농사 기본 정보',
+        2: '2 / 5단계 · 승계 단계와 주요 결정·결산 책임',
+        3: '3 / 5단계 · 8가지 경영애로의 뜻과 문장형 예시',
+        4: '4 / 5단계 · 8×8 경영애로 인과관계 표 (한 화면 완성)',
+        5: '5 / 5단계 · 필요했던 지원 (1~3순위) 및 답례품 안내',
+        6: '설문 제출 완료',
+        '-1': '설문 종료'
+      };
+      const progressPercents = {
+        0: 7,
+        1: 24,
+        2: 42,
+        3: 58,
+        4: 80,
+        5: 94,
+        6: 100,
+        '-1': 100
+      };
+      document.getElementById('header-step-label').textContent = stepLabels[currentStep] || '';
+      document.getElementById('progress-bar').style.width = (progressPercents[currentStep] || 10) + '%';
+
+      const headerInner = document.getElementById('header-inner');
+      const mainEl = document.getElementById('main-container');
+      const footerEl = document.getElementById('survey-footer');
+      if (currentStep === 4) {
+        headerInner.classList.remove('max-w-4xl');
+        headerInner.classList.add('max-w-5xl');
+        mainEl.classList.remove('max-w-4xl');
+        mainEl.classList.add('max-w-5xl', 'pb-56', 'sm:pb-48');
+        footerEl.classList.remove('max-w-4xl');
+        footerEl.classList.add('max-w-5xl', 'pb-56', 'sm:pb-48');
+      } else {
+        headerInner.classList.remove('max-w-5xl');
+        headerInner.classList.add('max-w-4xl');
+        mainEl.classList.remove('max-w-5xl', 'pb-56', 'sm:pb-48');
+        mainEl.classList.add('max-w-4xl');
+        footerEl.classList.remove('max-w-5xl', 'pb-56', 'sm:pb-48');
+        footerEl.classList.add('max-w-4xl');
+      }
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getYearOptions(startYear = 1995, endYear = 2026) {
+      let opts = '<option value="">연도 선택</option>';
+      for (let y = endYear; y >= startYear; y--) {
+        opts += `<option value="${y}">${y}년</option>`;
+      }
+      return opts;
+    }
+
+    // =========================================================================
+    // 5. 8×8 매트릭스 및 문항 6 우선순위 제어 로직
+    // =========================================================================
+    function getAllMatrixPairs() {
+      const pairs = [];
+      const n = FACTORS.length; // 8
+      for (let s = 1; s <= n; s++) {
+        for (let d = 1; d <= n; d++) {
+          if (s !== d) pairs.push({ src: s, dst: d });
+        }
+      }
+      return pairs; // 총 56쌍
+    }
+
+    function getCompletedMatrixCount() {
+      return getAllMatrixPairs().filter(p => formData.dematel[`D_${p.src}_to_${p.dst}`] !== undefined).length;
+    }
+
+    function selectMatrixCell(src, dst) {
+      if (src === dst) return;
+      activeCell = { src, dst };
+      render();
+    }
+
+    function setMatrixCellValue(val) {
+      if (!activeCell || activeCell.src === activeCell.dst) return;
+      const key = `D_${activeCell.src}_to_${activeCell.dst}`;
+      formData.dematel[key] = val;
+
+      if (autoAdvanceCell) {
+        const pairs = getAllMatrixPairs();
+        const currentIndex = pairs.findIndex(p => p.src === activeCell.src && p.dst === activeCell.dst);
+        let nextEmpty = null;
+        for (let offset = 1; offset <= pairs.length; offset++) {
+          const candidate = pairs[(currentIndex + offset) % pairs.length];
+          if (formData.dematel[`D_${candidate.src}_to_${candidate.dst}`] === undefined) {
+            nextEmpty = candidate;
+            break;
+          }
+        }
+        if (nextEmpty) {
+          activeCell = nextEmpty;
+        }
+      }
+
+      render();
+    }
+
+    function clearAllMatrixCells() {
+      formData.dematel = {};
+      activeCell = { src: 1, dst: 2 };
+      render();
+      showToast('표의 모든 응답을 초기화했습니다.');
+    }
+
+    // 문항 6 우선순위 1~3순위 선택/해제 핸들러
+    function toggleQ6SupportOption(val) {
+      if (val === '9') {
+        formData.q6_support_none = !formData.q6_support_none;
+        if (formData.q6_support_none) {
+          formData.q6_support_ranks = [];
+          formData.q6_support_etc = '';
+        }
+        render();
+        return;
+      }
+
+      if (formData.q6_support_none) {
+        formData.q6_support_none = false;
+      }
+
+      const idx = formData.q6_support_ranks.indexOf(val);
+      if (idx > -1) {
+        formData.q6_support_ranks.splice(idx, 1);
+        if (val === '8') {
+          formData.q6_support_etc = '';
+        }
+      } else {
+        if (formData.q6_support_ranks.length >= 3) {
+          showToast('최대 3순위까지만 선택하실 수 있습니다. 기존 선택을 먼저 눌러 해제해 주세요.');
+          return;
+        }
+        formData.q6_support_ranks.push(val);
+      }
+      render();
+    }
+
+    function clearQ6SupportRanks() {
+      formData.q6_support_ranks = [];
+      formData.q6_support_none = false;
+      formData.q6_support_etc = '';
+      render();
+    }
+
+    // =========================================================================
+    // 6. 단계별 유효성 검사 및 화면 전환 (미리보기 모드 우회 지원)
+    // =========================================================================
+    function goToStep(nextStep) {
+      currentStep = nextStep;
+      updateHeaderProgress();
+      render();
+      scrollToTop();
+    }
+
+    function handleStep0Next() {
+      if (formData.consent === 'decline') {
+        exitReason = 'decline';
+        goToStep(-1);
+        return;
+      }
+      if (!previewBypass && !formData.consent) {
+        showToast('조사 참여 동의 여부를 선택해 주세요.');
+        return;
+      }
+      goToStep(1);
+    }
+
+    function handleStep1Next() {
+      if (!previewBypass) {
+        const age = Number(formData.q1_age);
+        if (!formData.q1_age || isNaN(age) || age < 10 || age > 100) {
+          showToast('만 나이를 정확히 입력해 주세요.');
+          return;
+        }
+        if (!formData.q1_sido || !formData.q1_sigungu.trim()) {
+          showToast('영농지역(시·도 및 시·군)을 모두 입력해 주세요.');
+          return;
+        }
+        if (!formData.q1_harvest_year) {
+          showToast('응답 기준 연도(올해 2026년 또는 작년 2025년)를 선택해 주세요.');
+          return;
+        }
+        if (!formData.q1_gender) {
+          showToast('성별을 선택해 주세요.');
+          return;
+        }
+        if (!formData.q1_participated) {
+          showToast('가족농 승계 참여 여부를 선택해 주세요.');
+          return;
+        }
+        if (!formData.q1_crop) {
+          showToast('주된 식량작물을 선택해 주세요.');
+          return;
+        }
+
+        const cropObj = CROP_OPTIONS.find(c => c.value === formData.q1_crop);
+        const isAgeValid = age >= 18 && age <= 50;
+        const isCropValid = cropObj ? cropObj.isFoodCrop : false;
+        const isParticipated = formData.q1_participated === 'yes';
+
+        if (!isAgeValid || !isCropValid || !isParticipated) {
+          exitReason = 'ineligible';
+          goToStep(-1);
+          return;
+        }
+
+        if (!formData.q1_area || Number(formData.q1_area) <= 0) {
+          showToast('농가 전체의 식량작물 재배면적을 입력해 주세요.');
+          return;
+        }
+        if (!formData.q1_start_work_unknown && !formData.q1_start_work_year) {
+          showToast('가족농에 정기적으로 참여하기 시작한 연도를 선택해 주세요.');
+          return;
+        }
+        if (formData.q1_first_decision_status === 'year' && !formData.q1_first_decision_year) {
+          showToast('주요 경영 결정을 본인 책임 아래 처음 내린 연도를 선택하거나 해당 보기를 골라 주세요.');
+          return;
+        }
+      } else {
+        // 미리보기 모드에서도 명시적으로 '아니요 -> 조사 종료'를 눌렀을 때만 종료 화면 확인 가능
+        if (formData.q1_participated === 'no') {
+          exitReason = 'ineligible';
+          goToStep(-1);
+          return;
+        }
+      }
+
+      goToStep(2);
+    }
+
+    function handleStep2Next() {
+      if (!previewBypass) {
+        if (!formData.q2_stage) {
+          showToast('2번 문항의 승계 단계를 하나 선택해 주세요.');
+          return;
+        }
+        for (const task of Q3_TASKS) {
+          if (!formData.q3[task.id]) {
+            showToast(`3번 문항의 '${task.label}' 최종 결정자를 선택해 주세요.`);
+            return;
+          }
+        }
+        if (!formData.q3_settlement) {
+          showToast('농장 전체의 수입과 비용 결산 책임자를 선택해 주세요.');
+          return;
+        }
+      }
+      goToStep(3);
+    }
+
+    function handleMatrixNext() {
+      if (!previewBypass) {
+        const pairs = getAllMatrixPairs();
+        const firstEmpty = pairs.find(p => formData.dematel[`D_${p.src}_to_${p.dst}`] === undefined);
+        if (firstEmpty) {
+          activeCell = firstEmpty;
+          render();
+          const srcObj = FACTORS.find(f => f.id === firstEmpty.src);
+          const dstObj = FACTORS.find(f => f.id === firstEmpty.dst);
+          showToast(`아직 입력되지 않은 칸(${srcObj.numCircle} → ${dstObj.numCircle})이 있습니다. 하단 패널에서 점수를 선택해 주세요.`);
+          return;
+        }
+      }
+
+      goToStep(5);
+    }
+
+    async function handleStep5Submit() {
+      if (!previewBypass) {
+        if (!formData.q6_support_none && formData.q6_support_ranks.length === 0) {
+          showToast('영농승계 과정에서 가장 필요했던 지원을 1순위 이상 선택하거나 ‘특별히 필요했던 지원이 없었음’을 선택해 주세요.');
+          return;
+        }
+        if (formData.q6_support_ranks.includes('8') && !formData.q6_support_etc.trim()) {
+          showToast('‘기타 (직접 기재)’를 선택하셨습니다. 필요했던 지원 내용을 입력해 주세요.');
+          return;
+        }
+
+        const phoneDigits = formData.reward_phone.replace(/\D/g, '');
+        if (phoneDigits.length > 0 && (phoneDigits.length < 10 || phoneDigits.length > 11)) {
+          showToast('커피 쿠폰을 받으실 휴대전화 번호 10~11자리를 정확히 입력하거나, 원치 않으시면 칸을 비워 두세요.');
+          const inputEl = document.getElementById('reward-phone-input');
+          if (inputEl) inputEl.focus();
+          return;
+        }
+      }
+
+      currentStep = 6;
+      updateHeaderProgress();
+      scrollToTop();
+      await submitToGoogleSheets();
+    }
+
+    // =========================================================================
+    // 7. 85개 분석 및 발송용 변수 페이로드 생성 및 Google Sheets 전송
+    // =========================================================================
+    function buildAnalysisPayload() {
+      const ageNum = Number(formData.q1_age) || 0;
+      let ageGroupPolicy = '';
+      if (ageNum > 0) {
+        ageGroupPolicy = '1'; // 1=만 18~39세
+        if (ageNum >= 40 && ageNum <= 44) {
+          ageGroupPolicy = '2';   // 2=만 40~44세
+        } else if (ageNum >= 45) {
+          ageGroupPolicy = '3';   // 3=만 45~50세
+        }
+      }
+
+      const areaVal = parseFloat(formData.q1_area) || 0;
+      const areaHaCalc = areaVal > 0
+        ? (formData.q1_unit === 'ha' ? Number(areaVal.toFixed(4)) : Number((areaVal / 3025).toFixed(4)))
+        : '';
+
+      const startWorkYear = formData.q1_start_work_unknown ? '8888' : formData.q1_start_work_year;
+
+      let firstDecisionStatusCode = formData.q1_first_decision_year ? '1' : '';
+      let firstDecisionYear = formData.q1_first_decision_year;
+      if (formData.q1_first_decision_status === 'not_yet') {
+        firstDecisionStatusCode = '2';
+        firstDecisionYear = '9999';
+      } else if (formData.q1_first_decision_status === 'unknown') {
+        firstDecisionStatusCode = '3';
+        firstDecisionYear = '8888';
+      }
+
+      const payload = {
+        submitted_at: new Date().toISOString(),
+        consent: formData.consent === 'agree' ? '1' : (formData.consent === 'decline' ? '0' : ''),
+        Q1_age: ageNum > 0 ? String(ageNum) : '',
+        age_group_policy: ageGroupPolicy,
+        Q1_province: formData.q1_sido,
+        Q1_city: formData.q1_sigungu.trim(),
+        Q1_harvest_year: String(formData.q1_harvest_year),
+        Q1_gender: formData.q1_gender,
+        Q1_participated: formData.q1_participated === 'yes' ? '1' : (formData.q1_participated === 'no' ? '2' : ''),
+        Q1_crop: formData.q1_crop,
+        Q1_crop_detail: formData.q1_crop_detail.trim(),
+        Q1_area_val: areaVal > 0 ? String(areaVal) : '',
+        Q1_area_unit: formData.q1_unit,
+        Q1_area_ha_calc: String(areaHaCalc),
+        Q1_start_work_year: String(startWorkYear),
+        Q1_first_decision_status: firstDecisionStatusCode,
+        Q1_first_decision_year: String(firstDecisionYear),
+        Q2_stage: formData.q2_stage,
+        Q3_1_land: formData.q3.q3_1,
+        Q3_2_crop_plan: formData.q3.q3_2,
+        Q3_3_machinery: formData.q3.q3_3,
+        Q3_4_sales: formData.q3.q3_4,
+        Q3_5_expense: formData.q3.q3_5,
+        Q3_6_settlement: formData.q3_settlement
+      };
+
+      // 56개 DEMATEL 쌍대 영향 변수 (8×8 대각선 제외: D_1_to_2 ~ D_8_to_7)
+      getAllMatrixPairs().forEach(p => {
+        const key = `D_${p.src}_to_${p.dst}`;
+        payload[key] = formData.dematel[key] !== undefined ? String(formData.dematel[key]) : '';
+      });
+
+      // 문항 6: 영농승계 과정에서 가장 필요했던 지원 (1~3순위 복수응답, 9번 선택 시 rank1='9')
+      payload.Q6_support_rank1 = formData.q6_support_none ? '9' : (formData.q6_support_ranks[0] || '');
+      payload.Q6_support_rank2 = formData.q6_support_none ? '' : (formData.q6_support_ranks[1] || '');
+      payload.Q6_support_rank3 = formData.q6_support_none ? '' : (formData.q6_support_ranks[2] || '');
+      payload.Q6_support_etc = (!formData.q6_support_none && formData.q6_support_ranks.includes('8'))
+        ? formData.q6_support_etc.trim()
+        : '';
+
+      // 답례품(커피 쿠폰) 발송용 휴대전화 번호 (미입력 또는 패스 시 공란)
+      payload.reward_phone = formData.reward_skip ? '' : formData.reward_phone.trim();
+
+      return payload;
+    }
+
+    async function submitToGoogleSheets() {
+      submissionStatus = 'submitting';
+      submissionErrorMsg = '';
+      render();
+
+      const payload = buildAnalysisPayload();
+
+      if (!GOOGLE_SCRIPT_URL) {
+        submissionStatus = 'no_url';
+        render();
+        return;
+      }
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+        submissionStatus = 'success';
+        render();
+      } catch (err) {
+        console.error('Google Sheet Submission Error:', err);
+        submissionStatus = 'error';
+        submissionErrorMsg = err && err.message ? err.message : '네트워크 연결 상태를 확인해 주세요.';
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 8. 백업용 CSV 다운로드 기능
+    // =========================================================================
+    function downloadCodedCSV() {
+      const payload = buildAnalysisPayload();
+      const headers = Object.keys(payload);
+      const row = headers.map(k => payload[k]);
+
+      const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const csvContent = '\uFEFF' + [headers.map(escapeCSV).join(','), row.map(escapeCSV).join(',')].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `국립순천대_영농승계본조사_DEMATEL_8x8_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 9. 각 단계별 화면 렌더링 (Render Functions)
+    // =========================================================================
+
+    // [Step 0] 조사 안내 및 참여 동의
+    function renderStep0() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden fade-in">
+          <div class="bg-forest-700 px-6 py-8 sm:px-8 sm:py-9 text-white">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-rice-600 text-white text-xs font-bold shadow-2xs">
+                영농승계 본 조사 (인과관계 및 지원수요 분석)
+              </span>
+              <span class="inline-block px-3 py-1 rounded-full bg-forest-800/90 border border-forest-500/40 text-forest-100 text-xs font-medium">
+                국립순천대학교 농업경제학과 농업정책연구실
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+              식량작물 영농승계 과정의 어려움에 관한 본 조사
+            </h1>
+            <p class="mt-3 text-forest-100 text-sm sm:text-base leading-relaxed">
+              국립순천대학교 농업정책연구실은 가족농을 이어받는 과정에서 승계자가 각 경영애로 사이의 영향을 어떻게 보는지와 가장 필요한 정책 지원을 조사합니다.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- 조사 안내 카드 -->
+            <div class="bg-rice-50 border border-rice-200 rounded-xl p-5 space-y-3">
+              <h2 class="text-sm sm:text-base font-bold text-rice-800 flex items-center gap-2">
+                <svg class="w-5 h-5 text-rice-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                조사 목적 및 응답 기준 안내
+              </h2>
+              <div class="text-sm text-slate-700 space-y-2 leading-relaxed">
+                <p>
+                  본 조사는 <strong class="text-slate-900">국립순천대학교 농업경제학과 농업정책연구실(연구책임자: 엄지범 교수)</strong>에서 수행하는 학술·정책 연구로, 가족농 승계 과정에서 나타나는 <strong class="text-forest-800">8가지 핵심 경영애로 간의 인과적 영향 관계와 현장의 최우선 지원 수요</strong>를 규명하여 실효성 있는 영농승계 지원정책 방안을 마련하고자 합니다.
+                </p>
+                <div class="p-3.5 rounded-lg bg-white border border-rice-300 text-slate-800">
+                  <p class="font-bold text-rice-800 text-xs sm:text-sm">📌 응답 기준 시점 안내</p>
+                  <p class="mt-1 text-xs sm:text-sm leading-relaxed">
+                    아래 모든 문항은 <strong>올해(2026년) 농사</strong>를 기준으로 답해 주십시오.<br/>
+                    만약 <strong>올해 농사의 수확·출하가 아직 끝나지 않았다면 작년(2025년) 농사</strong>를 기준으로 답해 주십시오.
+                  </p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-rice-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600">
+                <div class="bg-white/85 px-3 py-2 rounded-lg border border-rice-200/60">
+                  <span class="text-slate-400 block">조사 대상</span>
+                  <strong class="text-slate-800">만 18~50세 식량작물 가족농</strong>
+                </div>
+                <div class="bg-white/85 px-3 py-2 rounded-lg border border-rice-200/60">
+                  <span class="text-slate-400 block">응답 방식</span>
+                  <strong class="text-slate-800">8×8 영향 관계표 + 지원수요 1~3순위</strong>
+                </div>
+                <div class="bg-white/85 px-3 py-2 rounded-lg border border-rice-200/60">
+                  <span class="text-slate-400 block">개인정보 보호</span>
+                  <strong class="text-forest-800">완전 익명 (답례품 번호는 발송 후 즉시 파기)</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 참여 동의 선택 -->
+            <div class="space-y-3 pt-1">
+              <label class="block text-base font-bold text-slate-900">
+                이 조사에 자발적으로 참여하며 응답을 연구 목적으로 사용하는 데 동의하십니까? <span class="text-rose-600">*</span>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onclick="formData.consent='agree'; render();"
+                  class="option-card text-left p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${formData.consent === 'agree' ? 'border-forest-600 bg-forest-50/80 ring-2 ring-forest-600/20' : 'border-slate-200 hover:border-slate-300 bg-white'}"
+                >
+                  <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${formData.consent === 'agree' ? 'border-forest-600' : 'border-slate-300'}">
+                    ${formData.consent === 'agree' ? '<span class="w-2.5 h-2.5 rounded-full bg-forest-600"></span>' : ''}
+                  </span>
+                  <div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base">동의함</p>
+                    <p class="text-xs text-slate-500 mt-0.5">설문을 시작합니다</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="formData.consent='decline'; render();"
+                  class="option-card text-left p-4 rounded-xl border-2 flex items-center gap-3.5 cursor-pointer ${formData.consent === 'decline' ? 'border-slate-700 bg-slate-100 ring-2 ring-slate-400/20' : 'border-slate-200 hover:border-slate-300 bg-white'}"
+                >
+                  <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${formData.consent === 'decline' ? 'border-slate-700' : 'border-slate-300'}">
+                    ${formData.consent === 'decline' ? '<span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>' : ''}
+                  </span>
+                  <div>
+                    <p class="font-bold text-slate-700 text-sm sm:text-base">동의하지 않음 → 조사 종료</p>
+                    <p class="text-xs text-slate-500 mt-0.5">설문을 마칩니다</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-end">
+              <button
+                type="button"
+                onclick="handleStep0Next()"
+                class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>다음으로</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // [Step 1] 섹션 1 · 참여 및 기준 농사
+    function renderStep1() {
+      const yearLabel = getRefYearPhrase();
+      return `
+        <div class="space-y-6 fade-in">
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="text-xs font-bold text-forest-700 uppercase tracking-wider">1 · 참여 및 기준 농사</span>
+              <h2 class="text-lg font-bold text-slate-900 mt-0.5">
+                응답자 기본 정보 및 응답 기준 농사 확인
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">
+                이 조사는 <strong>만 18~50세</strong>로 <strong>식량작물</strong> 농사에 참여한 분이 대상입니다.
+              </p>
+            </div>
+
+            <!-- 응답 기준 연도 선택 -->
+            <div class="p-4 rounded-xl bg-rice-50 border border-rice-200 space-y-2.5">
+              <label class="block text-sm font-bold text-rice-900">
+                어느 해 농사를 기준으로 응답하시겠습니까? <span class="text-rose-600">*</span>
+              </label>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                <strong>올해(2026년) 농사</strong>를 기준으로 답해 주시되, 올해 작목의 <strong>수확·출하가 아직 끝나지 않았다면 작년(2025년) 농사</strong>를 선택해 주십시오.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onclick="formData.q1_harvest_year='2026'; render();"
+                  class="option-card text-left p-3.5 rounded-xl border-2 text-sm flex items-center gap-3 cursor-pointer ${formData.q1_harvest_year === '2026' ? 'border-forest-600 bg-white font-bold text-forest-900 shadow-2xs' : 'border-rice-200 bg-white/70 text-slate-700'}"
+                >
+                  <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${formData.q1_harvest_year === '2026' ? 'border-forest-600' : 'border-slate-300'}">
+                    ${formData.q1_harvest_year === '2026' ? '<span class="w-2 h-2 rounded-full bg-forest-600"></span>' : ''}
+                  </span>
+                  <div>
+                    <span class="block">올해 (2026년) 농사 기준</span>
+                    <span class="text-[11px] font-normal text-slate-500">올해 수확·출하까지 마친 경우</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="formData.q1_harvest_year='2025'; render();"
+                  class="option-card text-left p-3.5 rounded-xl border-2 text-sm flex items-center gap-3 cursor-pointer ${formData.q1_harvest_year === '2025' ? 'border-forest-600 bg-white font-bold text-forest-900 shadow-2xs' : 'border-rice-200 bg-white/70 text-slate-700'}"
+                >
+                  <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${formData.q1_harvest_year === '2025' ? 'border-forest-600' : 'border-slate-300'}">
+                    ${formData.q1_harvest_year === '2025' ? '<span class="w-2 h-2 rounded-full bg-forest-600"></span>' : ''}
+                  </span>
+                  <div>
+                    <span class="block">작년 (2025년) 농사 기준</span>
+                    <span class="text-[11px] font-normal text-slate-500">올해 수확·출하가 아직 끝나지 않은 경우</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 나이, 성별, 시·도, 시·군 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">만 나이 <span class="text-rose-600">*</span></label>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3.5 text-slate-500 text-sm font-medium">만</span>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="15"
+                    max="99"
+                    placeholder="예: 35"
+                    value="${formData.q1_age}"
+                    oninput="formData.q1_age = this.value"
+                    class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20 outline-none text-sm font-medium"
+                  />
+                  <span class="absolute right-3.5 text-slate-500 text-sm font-medium">세</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">성별 <span class="text-rose-600">*</span></label>
+                <div class="grid grid-cols-3 gap-2">
+                  ${[
+                    { value: '1', label: '남성' },
+                    { value: '2', label: '여성' },
+                    { value: '9', label: '응답하지 않음' }
+                  ].map(g => `
+                    <button
+                      type="button"
+                      onclick="formData.q1_gender='${g.value}'; render();"
+                      class="option-card py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold text-center cursor-pointer ${formData.q1_gender === g.value ? 'border-forest-600 bg-forest-50 text-forest-900 font-bold' : 'border-slate-200 hover:border-slate-300 text-slate-700'}"
+                    >
+                      ${g.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">영농지역 (시·도) <span class="text-rose-600">*</span></label>
+                <select
+                  onchange="formData.q1_sido = this.value"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20 outline-none text-sm bg-white"
+                >
+                  <option value="">시·도 선택</option>
+                  ${SIDO_LIST.map(s => `<option value="${s}" ${formData.q1_sido === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">영농지역 (시·군) <span class="text-rose-600">*</span></label>
+                <input
+                  type="text"
+                  placeholder="예: 순천시, 해남군"
+                  value="${formData.q1_sigungu}"
+                  oninput="formData.q1_sigungu = this.value"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20 outline-none text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- 가족농 승계 참여 여부 -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <label class="block text-sm font-bold text-slate-900">
+                ${yearLabel} 농사에서 가족농을 승계하는 과정에 있었거나 이미 승계하여 직접 영농에 참여하셨습니까? <span class="text-rose-600">*</span>
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onclick="formData.q1_participated='yes'; render();"
+                  class="option-card py-3 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer ${formData.q1_participated === 'yes' ? 'border-forest-600 bg-forest-50 text-forest-900' : 'border-slate-200 hover:border-slate-300 text-slate-700'}"
+                >
+                  <span>예</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="formData.q1_participated='no'; render();"
+                  class="option-card py-3 px-4 rounded-xl border-2 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer ${formData.q1_participated === 'no' ? 'border-slate-700 bg-slate-100 text-slate-900' : 'border-slate-200 hover:border-slate-300 text-slate-700'}"
+                >
+                  <span>아니요 → 조사 종료</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 주된 식량작물 -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <label class="block text-sm font-bold text-slate-900">
+                ${yearLabel} 농사의 주된 식량작물 하나를 표시해 주십시오. <span class="text-rose-600">*</span>
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${CROP_OPTIONS.map(opt => `
+                  <button
+                    type="button"
+                    onclick="formData.q1_crop='${opt.value}'; render();"
+                    class="option-card text-left px-4 py-3 rounded-xl border text-sm flex items-center gap-3 cursor-pointer ${formData.q1_crop === opt.value ? 'border-forest-600 bg-forest-50 font-bold text-forest-900' : 'border-slate-200 hover:border-slate-300 text-slate-700'}"
+                  >
+                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${formData.q1_crop === opt.value ? 'border-forest-600' : 'border-slate-300'}">
+                      ${formData.q1_crop === opt.value ? '<span class="w-2 h-2 rounded-full bg-forest-600"></span>' : ''}
+                    </span>
+                    <span>${opt.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              ${formData.q1_crop && formData.q1_crop !== '해당 없음' ? `
+                <div class="mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">세부 품목명 (선택 입력 · 예: 논벼, 논콩, 봄감자 등)</label>
+                  <input
+                    type="text"
+                    placeholder="구체적인 작목명을 적어주시면 분석에 도움이 됩니다"
+                    value="${formData.q1_crop_detail}"
+                    oninput="formData.q1_crop_detail = this.value"
+                    class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:border-forest-600 outline-none text-sm"
+                  />
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 재배면적 -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <label class="block text-sm font-bold text-slate-900">
+                ${yearLabel} 농가 전체에서 식량작물을 재배한 면적은 얼마입니까? <span class="text-rose-600">*</span>
+              </label>
+              <p class="text-xs text-slate-500">임차해 경작한 농지도 포함해 주십시오. (1 ha = 약 3,025평)</p>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-1">
+                <div class="relative flex items-center w-full sm:w-64">
+                  <span class="absolute left-3.5 text-slate-400 text-sm">약</span>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    inputmode="decimal"
+                    placeholder="숫자 입력"
+                    value="${formData.q1_area}"
+                    oninput="formData.q1_area = this.value"
+                    class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20 outline-none text-sm font-medium"
+                  />
+                </div>
+                <div class="inline-flex rounded-xl border border-slate-300 p-1 bg-slate-50 shrink-0">
+                  <button
+                    type="button"
+                    onclick="formData.q1_unit='평'; render();"
+                    class="px-4 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${formData.q1_unit === '평' ? 'bg-forest-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                  >
+                    평
+                  </button>
+                  <button
+                    type="button"
+                    onclick="formData.q1_unit='ha'; render();"
+                    class="px-4 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer ${formData.q1_unit === 'ha' ? 'bg-forest-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}"
+                  >
+                    ha
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 정기 참여 시작 연도 & 첫 경영 결정 연도 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div class="space-y-2">
+                <label class="block text-sm font-bold text-slate-900">
+                  가족농에 정기적으로 참여하기 시작한 연도 <span class="text-rose-600">*</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <select
+                    ${formData.q1_start_work_unknown ? 'disabled' : ''}
+                    onchange="formData.q1_start_work_year = this.value; render();"
+                    class="flex-1 px-3 py-2.5 rounded-xl border text-sm outline-none ${formData.q1_start_work_unknown ? 'bg-slate-100 border-slate-200 text-slate-400' : 'bg-white border-slate-300 focus:border-forest-600'}"
+                  >
+                    ${getYearOptions(1995, 2026).replace(`value="${formData.q1_start_work_year}"`, `value="${formData.q1_start_work_year}" selected`)}
+                  </select>
+                  <button
+                    type="button"
+                    onclick="formData.q1_start_work_unknown = !formData.q1_start_work_unknown; if(formData.q1_start_work_unknown) formData.q1_start_work_year=''; render();"
+                    class="px-3 py-2.5 rounded-xl border text-xs font-bold shrink-0 cursor-pointer ${formData.q1_start_work_unknown ? 'bg-slate-700 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-600'}"
+                  >
+                    기억 어려움
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-sm font-bold text-slate-900">
+                  일부 필지·작목 또는 농장 전체의 주요 경영 결정을 본인 책임 아래 처음 내린 해 <span class="text-rose-600">*</span>
+                </label>
+                <div class="space-y-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${[
+                      { id: 'year', label: '연도 입력' },
+                      { id: 'not_yet', label: `${yearLabel}까지 아직 맡지 않았다` },
+                      { id: 'unknown', label: '연도를 기억하기 어렵다' }
+                    ].map(st => `
+                      <button
+                        type="button"
+                        onclick="formData.q1_first_decision_status='${st.id}'; if('${st.id}'!=='year') formData.q1_first_decision_year=''; render();"
+                        class="px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer ${formData.q1_first_decision_status === st.id ? 'bg-forest-700 border-forest-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'}"
+                      >
+                        ${st.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                  ${formData.q1_first_decision_status === 'year' ? `
+                    <select
+                      onchange="formData.q1_first_decision_year = this.value; render();"
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-forest-600"
+                    >
+                      ${getYearOptions(1995, 2026).replace(`value="${formData.q1_first_decision_year}"`, `value="${formData.q1_first_decision_year}" selected`)}
+                    </select>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          ${renderNavButtons(0, 'handleStep1Next()')}
+        </div>
+      `;
+    }
+
+    // [Step 2] 섹션 2~3 · 승계 단계 및 주요 의사결정·결산 책임
+    function renderStep2() {
+      const yearLabel = getRefYearPhrase();
+      return `
+        <div class="space-y-6 fade-in">
+          ${renderContextReminderBanner()}
+
+          <!-- 섹션 2 -->
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="text-xs font-bold text-forest-700 uppercase tracking-wider">2 · ${yearLabel} 농사는 어떤 승계 단계에 해당합니까</span>
+              <h2 class="text-lg font-bold text-slate-900 mt-0.5">
+                토지 명의와 관계없이, 실제로 경영 결정을 내리고 손익을 책임진 정도를 기준으로 가장 가까운 단계 하나를 골라 주십시오.
+              </h2>
+            </div>
+
+            <div class="space-y-3">
+              ${Q2_STAGES.map(st => `
+                <button
+                  type="button"
+                  onclick="formData.q2_stage='${st.value}'; render();"
+                  class="option-card w-full text-left p-5 rounded-xl border-2 transition flex items-start gap-4 cursor-pointer ${formData.q2_stage === st.value ? 'border-forest-600 bg-forest-50/70 ring-2 ring-forest-600/15' : 'border-slate-200 hover:border-slate-300 bg-white'}"
+                >
+                  <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${formData.q2_stage === st.value ? 'border-forest-600' : 'border-slate-300'}">
+                    ${formData.q2_stage === st.value ? '<span class="w-2.5 h-2.5 rounded-full bg-forest-600"></span>' : ''}
+                  </span>
+                  <div>
+                    <p class="font-bold text-base ${formData.q2_stage === st.value ? 'text-forest-900' : 'text-slate-900'}">${st.title}</p>
+                    <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${st.desc}</p>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 섹션 3 -->
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="text-xs font-bold text-forest-700 uppercase tracking-wider">3 · 주요 결정은 누가 내렸습니까</span>
+              <h2 class="text-lg font-bold text-slate-900 mt-0.5">
+                ${yearLabel} 농사에서 업무별 최종 결정자와 전체 손익 결산 책임자를 표시해 주십시오.
+              </h2>
+            </div>
+
+            <div class="space-y-4">
+              ${Q3_TASKS.map((task, idx) => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                  <div class="flex items-start gap-2.5">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-forest-700 text-white text-xs font-bold shrink-0 mt-0.5">
+                      ${idx + 1}
+                    </span>
+                    <div>
+                      <h3 class="font-bold text-slate-900 text-sm sm:text-base">${task.label}</h3>
+                      <p class="text-xs text-slate-500 mt-0.5">${task.sub}</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    ${Q3_DECISION_MAKERS.map(dm => {
+                      const active = formData.q3[task.id] === dm.value;
+                      return `
+                        <button
+                          type="button"
+                          onclick="formData.q3['${task.id}']='${dm.value}'; render();"
+                          class="option-card py-2.5 px-2 rounded-lg border text-xs sm:text-sm font-semibold text-center transition cursor-pointer ${active ? 'border-forest-600 bg-forest-700 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}"
+                        >
+                          ${dm.label}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 전체 수입·비용 결산 책임자 -->
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <label class="block text-sm sm:text-base font-bold text-slate-900">
+                농장 전체의 수입과 비용을 결산한 뒤 그 결과를 주로 책임진 사람은 누구였습니까? <span class="text-rose-600">*</span>
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${Q3_SETTLEMENT_OPTIONS.map(opt => {
+                  const active = formData.q3_settlement === opt.value;
+                  return `
+                    <button
+                      type="button"
+                      onclick="formData.q3_settlement='${opt.value}'; render();"
+                      class="option-card py-3 px-3 rounded-xl border-2 text-xs sm:text-sm font-semibold text-center cursor-pointer ${active ? 'border-forest-600 bg-forest-50 text-forest-900 font-bold' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}"
+                    >
+                      ${opt.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          ${renderNavButtons(1, 'handleStep2Next()')}
+        </div>
+      `;
+    }
+
+    // [Step 3] 섹션 4 · 8가지 경영애로의 뜻과 문장형 예시 안내
+    function renderStep3() {
+      return `
+        <div class="space-y-6 fade-in">
+          ${renderContextReminderBanner()}
+
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="text-xs font-bold text-forest-700 uppercase tracking-wider">4 · 경영애로의 뜻과 응답 방법</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+                다음 화면(8×8 영향 관계표)에서 사용할 8가지 경영애로의 뜻
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                ‘이전 세대’는 부모님이나 조부모님 등 농장을 물려주는 가족을 뜻합니다. 이어지는 표에서도 아래 여덟 가지 이름을 같은 뜻으로 사용합니다.
+              </p>
+            </div>
+
+            <!-- 8가지 경영애로 정의표 -->
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              ${FACTORS.map(f => `
+                <div class="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 ${f.id === 8 ? 'bg-forest-50/35' : ''}">
+                  <div class="sm:w-48 shrink-0 font-bold text-forest-800 text-sm flex items-center gap-1.5">
+                    <span>${f.numCircle}</span>
+                    <span>${f.name}</span>
+                  </div>
+                  <div class="text-xs sm:text-sm text-slate-700">
+                    ${f.desc}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 문장형 응답 방법 및 구체적 예시 안내 -->
+            <div class="bg-rice-50 border border-rice-200 rounded-xl p-5 space-y-3.5">
+              <h3 class="text-sm sm:text-base font-bold text-rice-800">
+                8×8 영향 관계표 읽는 방법 및 예시
+              </h3>
+
+              <div class="p-4 rounded-xl bg-white border border-rice-300 space-y-2.5">
+                <p class="text-xs font-bold text-forest-800">💡 이렇게 문장으로 읽어 보시고 점수를 골라 주세요:</p>
+                <div class="space-y-1.5">
+                  <p class="text-xs sm:text-sm font-extrabold text-slate-900 bg-forest-50/80 px-3.5 py-2.5 rounded-lg border border-forest-200">
+                    예시 1) “<span class="text-forest-800">① 승계 시기·범위 문제</span>가 원인이 되어 → <span class="text-rice-800">⑥ 설비투자 합의</span> 문제가 발생(더 심해짐)한다고 생각한다”
+                  </p>
+                  <p class="text-xs sm:text-sm font-extrabold text-slate-900 bg-forest-50/80 px-3.5 py-2.5 rounded-lg border border-forest-200">
+                    예시 2) “<span class="text-forest-800">⑧ 결정권한범위 문제</span>가 원인이 되어 → <span class="text-rice-800">⑦ 경영판단 존중 문제</span>가 발생(더 심해짐)한다고 생각한다”
+                  </p>
+                </div>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 pt-1 leading-relaxed list-disc pl-5">
+                  <li>
+                    언제·어디까지 농장을 넘겨받을지 불분명하기 때문에(<strong class="text-forest-800">원인</strong>), 농기계 교체나 시설 투자 합의도 함께 어려워진다고 생각하시면 <strong>3(강함)</strong>이나 <strong>4(매우 강함)</strong>을 고릅니다.
+                  </li>
+                  <li>
+                    마찬가지로 내가 어디까지 스스로 결정할 수 있는지 권한 범위가 분명하지 않아(<strong>⑧ 결정권한범위 문제</strong>), 내가 맡은 일에서도 이전 세대와 마찰이 생긴다고 보시면 해당 강도(<strong>1~4</strong>)를 고릅니다.
+                  </li>
+                  <li>
+                    반대로 앞의 문제가 있더라도 뒤의 문제 발생에는 직접적인 영향이 없다고 보시면 <strong>0(영향 없음)</strong>을 고릅니다. 방향이 바뀌면(예: <strong>⑥ → ①</strong> 또는 <strong>⑦ → ⑧</strong>) 별개의 칸에서 따로 판단해 주세요.
+                  </li>
+                </ul>
+              </div>
+
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 leading-relaxed list-disc pl-5">
+                <li>
+                  직접 겪지 않은 상황도 영농하면서 알게 된 범위에서 답할 수 있습니다.
+                </li>
+                <li>
+                  두 문제가 함께 나타나도 <strong>서로 직접 영향을 주지 않는다고 보면 0</strong>입니다. 영향이 있는지 가늠하기 어려우면 <strong>?(판단 어려움)</strong>을 선택해 주세요.
+                </li>
+              </ul>
+
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1">
+                ${DEMATEL_SCALE.map(sc => `
+                  <div class="bg-white border border-rice-200 rounded-lg py-2 px-1 text-center">
+                    <span class="block text-sm font-extrabold ${sc.value === '9' ? 'text-amber-700' : 'text-forest-800'}">${sc.codeLabel}</span>
+                    <span class="block text-[11px] text-slate-600 font-medium">${sc.textLabel}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          ${renderNavButtons(2, 'goToStep(4)')}
+        </div>
+      `;
+    }
+
+    // [Step 4] 섹션 5 · 8×8 경영애로 영향 관계표 한 화면 입력 UI (모바일 100% 폭 맞춤, 56칸)
+    function renderStep4Matrix() {
+      const completedCount = getCompletedMatrixCount();
+      const srcFactor = FACTORS.find(f => f.id === activeCell.src) || FACTORS[0];
+      const dstFactor = FACTORS.find(f => f.id === activeCell.dst) || FACTORS[1];
+      const currentCellKey = `D_${srcFactor.id}_to_${dstFactor.id}`;
+      const currentCellVal = formData.dematel[currentCellKey];
+      const srcParticle = attachSubjectParticle(srcFactor.name);
+
+      return `
+        <div class="space-y-4 fade-in">
+          ${renderContextReminderBanner()}
+
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-6 space-y-4">
+            <!-- 상단 타이틀 및 완료 현황 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-xs font-bold text-forest-700 uppercase tracking-wider">5 · 경영애로 사이의 영향 (8×8 한눈에 보기)</span>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+                  표의 칸을 눌러 <span class="text-forest-800">세로(원인)</span>가 <span class="text-rice-800">가로(결과)</span>에 미치는 영향을 선택해 주십시오.
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${completedCount === 56 ? 'bg-forest-700 text-white' : 'bg-forest-50 text-forest-800 border border-forest-200'}">
+                  응답 완료: ${completedCount} / 56칸
+                </span>
+              </div>
+            </div>
+
+            <!-- 빠른 입력 보조 툴바 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="toggleGlossary('matrix_defs')"
+                  class="px-3 py-1.5 rounded-lg font-bold bg-forest-50 text-forest-800 border border-forest-200 hover:bg-forest-100 cursor-pointer"
+                >
+                  ${openGlossary['matrix_defs'] ? '▲ 8가지 애로 뜻 닫기' : '▼ 8가지 애로 뜻 한눈에 보기'}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onclick="clearAllMatrixCells()"
+                class="px-2.5 py-1.5 rounded-lg font-medium text-slate-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+              >
+                전체 초기화
+              </button>
+            </div>
+
+            ${openGlossary['matrix_defs'] ? `
+              <div class="p-3.5 rounded-xl bg-rice-50 border border-rice-200 text-xs text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-1.5 fade-in">
+                ${FACTORS.map(f => `<p><strong>${f.numCircle} ${f.name}:</strong> ${f.desc}</p>`).join('')}
+              </div>
+            ` : ''}
+
+            <!-- 모바일/PC 공통 상단 번호별 결과 열 범례 바 (①~⑧) -->
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-700">
+              <span class="font-extrabold text-forest-800">가로(열) 번호 안내:</span>
+              ${FACTORS.map(f => `
+                <span class="inline-flex items-center gap-0.5 ${activeCell.dst === f.id ? 'font-extrabold text-rice-800 bg-rice-100 px-1.5 py-0.5 rounded' : ''}">
+                  <strong>${f.numCircle}</strong><span>${f.shortName}</span>
+                </span>
+              `).join('')}
+            </div>
+
+            <!-- 8×8 교차 매트릭스 테이블 (모바일 360px~데스크톱 100% 화면 맞춤, 8열 균등 분할) -->
+            <div class="w-full overflow-x-auto rounded-xl border border-slate-300 shadow-2xs bg-white">
+              <table class="table-fixed w-full border-collapse text-center">
+                <thead>
+                  <tr class="bg-forest-800 text-white text-xs">
+                    <th class="matrix-sticky-col bg-forest-900 p-1 sm:p-2 text-left font-bold border-b border-r border-forest-700 w-[84px] sm:w-[168px]">
+                      <div class="text-[9px] sm:text-[10px] text-forest-200 font-normal leading-tight">가로: 결과 →</div>
+                      <div class="text-[10px] sm:text-xs font-extrabold mt-0.5 leading-tight">세로: 원인 ↓</div>
+                    </th>
+                    ${FACTORS.map(col => {
+                      const isColActive = activeCell.dst === col.id;
+                      return `
+                        <th class="p-0.5 sm:p-1.5 border-b border-r last:border-r-0 border-forest-700 w-[calc((100%-84px)/8)] sm:w-[calc((100%-168px)/8)] ${isColActive ? 'bg-rice-600 text-white' : ''}">
+                          <div class="font-extrabold text-[11px] sm:text-sm leading-none">${col.numCircle}</div>
+                          <div class="hidden sm:block text-[10px] font-semibold leading-tight mt-1 truncate">${col.shortName}</div>
+                        </th>
+                      `;
+                    }).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-xs">
+                  ${FACTORS.map(row => {
+                    const isRowActive = activeCell.src === row.id;
+                    return `
+                      <tr class="${isRowActive ? 'bg-forest-50/40' : 'bg-white'}">
+                        <th class="matrix-sticky-col p-1 sm:p-2 text-left border-r border-slate-300 font-bold w-[84px] sm:w-[168px] ${isRowActive ? 'bg-forest-100 text-forest-950' : 'bg-slate-50 text-slate-800'}">
+                          <div class="flex items-start sm:items-center gap-0.5 sm:gap-1">
+                            <span class="shrink-0 text-[10px] sm:text-xs">${row.numCircle}</span>
+                            <span class="text-[9.5px] sm:text-xs leading-tight break-keep">${row.shortName}</span>
+                          </div>
+                        </th>
+                        ${FACTORS.map(col => {
+                          if (row.id === col.id) {
+                            return `
+                              <td class="p-0.5 sm:p-1.5 bg-slate-200/80 text-slate-400 font-bold border-r last:border-r-0 border-slate-200 select-none text-[11px] sm:text-xs">
+                                —
+                              </td>
+                            `;
+                          }
+                          const key = `D_${row.id}_to_${col.id}`;
+                          const val = formData.dematel[key];
+                          const isSelectedCell = activeCell.src === row.id && activeCell.dst === col.id;
+                          const scaleObj = DEMATEL_SCALE.find(s => s.value === val);
+
+                          return `
+                            <td class="p-0.5 sm:p-1 border-r last:border-r-0 border-slate-200">
+                              <button
+                                type="button"
+                                onclick="selectMatrixCell(${row.id}, ${col.id})"
+                                class="w-full h-9 sm:h-11 rounded sm:rounded-lg border font-extrabold text-[11px] sm:text-sm flex flex-col items-center justify-center transition cursor-pointer ${
+                                  isSelectedCell
+                                    ? 'ring-2 ring-rice-600 border-rice-600 bg-rice-100 text-rice-950 shadow-xs'
+                                    : scaleObj
+                                      ? scaleObj.badgeClass
+                                      : 'border-dashed border-slate-300 bg-white text-slate-400 hover:border-forest-500 hover:bg-forest-50/50'
+                                }"
+                              >
+                                ${scaleObj
+                                  ? `<span class="text-[11px] sm:text-sm leading-none">${scaleObj.codeLabel}</span><span class="hidden sm:block text-[9px] font-medium mt-0.5 leading-none opacity-90">${scaleObj.textLabel}</span>`
+                                  : `<span class="text-[10px] sm:text-[11px] font-normal">-</span>`
+                                }
+                              </button>
+                            </td>
+                          `;
+                        }).join('')}
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 하단 보조 버튼 및 이전/다음 내비게이션 -->
+            <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <button
+                type="button"
+                onclick="goToStep(3)"
+                class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>이전 (용어 안내)</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="handleMatrixNext()"
+                class="flex-1 sm:flex-initial px-8 py-3.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>다음 단계로 (${completedCount}/56)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 하단 고정 실시간 문장형 선택 패널 -->
+        <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur border-t-2 border-forest-700 shadow-[0_-8px_24px_rgba(0,0,0,0.12)]">
+          <div class="max-w-5xl mx-auto px-4 py-3.5 space-y-2.5">
+            <!-- 실시간 인과 문장 표시 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                <span class="inline-block px-1.5 py-0.5 rounded bg-forest-700 text-white text-[11px] mr-1">현재 칸</span>
+                “<span class="text-forest-800 font-extrabold">${srcFactor.numCircle} ${srcFactor.name}</span>”${srcParticle} 원인이 되어 →
+                “<span class="text-rice-800 font-extrabold">${dstFactor.numCircle} ${dstFactor.name}</span>” 문제가 발생(더 심해짐)한다고 생각한다.
+              </div>
+
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 font-medium cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  ${autoAdvanceCell ? 'checked' : ''}
+                  onchange="autoAdvanceCell = this.checked"
+                  class="rounded text-forest-700 focus:ring-forest-600"
+                />
+                <span>선택 시 다음 빈칸 자동 이동</span>
+              </label>
+            </div>
+
+            <!-- 6개 척도 원터치 버튼 -->
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              ${DEMATEL_SCALE.map(sc => {
+                const isSelected = currentCellVal === sc.value;
+                let activeBtn = 'bg-forest-700 text-white border-forest-800 ring-2 ring-forest-600/30';
+                if (isSelected && sc.value === '0') {
+                  activeBtn = 'bg-slate-800 text-white border-slate-900 ring-2 ring-slate-500/30';
+                } else if (isSelected && sc.value === '9') {
+                  activeBtn = 'bg-amber-600 text-white border-amber-700 ring-2 ring-amber-500/30';
+                }
+                return `
+                  <button
+                    type="button"
+                    onclick="setMatrixCellValue('${sc.value}')"
+                    class="option-card py-2.5 px-2 rounded-xl border text-center transition cursor-pointer ${isSelected ? activeBtn : 'bg-slate-50 hover:bg-forest-50 border-slate-300 text-slate-800'}"
+                  >
+                    <span class="block text-sm sm:text-base font-extrabold leading-none">${sc.codeLabel}</span>
+                    <span class="block text-[11px] font-semibold mt-1 leading-none ${isSelected ? 'text-white/95' : 'text-slate-600'}">${sc.textLabel}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // [Step 5] 섹션 6 · 영농승계 과정에서 가장 필요했던 지원 (1~3순위) + 커피 쿠폰 연락처(선택)
+    function renderStep5PolicySupport() {
+      const ranks = formData.q6_support_ranks;
+      const isNone = formData.q6_support_none;
+      const hasEtc = !isNone && ranks.includes('8');
+
+      const getOptionTitleByVal = (v) => {
+        const found = Q6_SUPPORT_OPTIONS.find(o => o.value === v);
+        return found ? found.title : '';
+      };
+
+      const rankBadgeStyles = {
+        1: 'bg-forest-700 text-white border-forest-800',
+        2: 'bg-rice-600 text-white border-rice-700',
+        3: 'bg-slate-700 text-white border-slate-800'
+      };
+
+      return `
+        <div class="space-y-6 fade-in">
+          ${renderContextReminderBanner()}
+
+          <!-- 문항 6: 필요했던 정책 지원 (우선순위 1~3순위) -->
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 space-y-5">
+            <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-forest-700 uppercase tracking-wider">6 · 영농승계 과정에서 가장 필요했던 지원</span>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+                  영농승계 과정에서 가장 필요했던 지원은 무엇입니까?
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                  중요하다고 생각하시는 순서대로 <strong class="text-forest-800">최대 3가지(1순위 → 2순위 → 3순위)</strong>까지 차례로 눌러 선택해 주십시오. (다시 누르면 해제됩니다)
+                </p>
+              </div>
+
+              ${(ranks.length > 0 || isNone) ? `
+                <button
+                  type="button"
+                  onclick="clearQ6SupportRanks()"
+                  class="self-start shrink-0 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                >
+                  선택 초기화
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- 상단 실시간 1~3순위 선택 요약 바 -->
+            <div class="p-3.5 rounded-xl bg-rice-50 border border-rice-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-rice-900">📌 현재 선택한 우선순위 (${isNone ? '해당 없음' : `${ranks.length} / 3순위`})</span>
+                <span class="text-[11px] text-rice-700">클릭 순서대로 1·2·3순위가 자동 부여됩니다</span>
+              </div>
+
+              ${isNone ? `
+                <div class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-bold text-slate-800">
+                  ✓ 특별히 필요했던 지원이 없었음
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${[1, 2, 3].map(rNum => {
+                    const val = ranks[rNum - 1];
+                    const title = val ? getOptionTitleByVal(val) : '';
+                    return `
+                      <div class="px-3 py-2 rounded-lg border text-xs flex items-center gap-2 ${val ? 'bg-white border-forest-300 text-slate-900 font-bold shadow-2xs' : 'bg-white/60 border-dashed border-rice-300 text-slate-400'}">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-extrabold shrink-0 ${val ? rankBadgeStyles[rNum] : 'bg-slate-200 text-slate-500'}">
+                          ${rNum}순위
+                        </span>
+                        <span class="truncate">${val ? title : '항목을 눌러 선택'}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- 9개 보기 카드 리스트 -->
+            <div class="space-y-2.5">
+              ${Q6_SUPPORT_OPTIONS.map(opt => {
+                const isNine = opt.value === '9';
+                const rankIdx = ranks.indexOf(opt.value);
+                const rankNumber = rankIdx > -1 ? rankIdx + 1 : 0;
+                const isSelected = isNine ? isNone : rankNumber > 0;
+                const isDisabled = !isNine && !isSelected && (isNone || ranks.length >= 3);
+
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleQ6SupportOption('${opt.value}')"
+                    class="option-card w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${
+                      isSelected
+                        ? (isNine
+                            ? 'border-slate-700 bg-slate-100 ring-2 ring-slate-400/20 cursor-pointer'
+                            : 'border-forest-600 bg-forest-50/75 ring-2 ring-forest-600/15 cursor-pointer')
+                        : isDisabled
+                          ? 'border-slate-100 bg-slate-50/70 opacity-55 cursor-not-allowed'
+                          : 'border-slate-200 hover:border-slate-300 bg-white cursor-pointer'
+                    }"
+                  >
+                    ${isNine ? `
+                      <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold ${isNone ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 bg-white text-transparent'}">
+                        ✓
+                      </span>
+                    ` : `
+                      <span class="min-w-[3.25rem] h-6 px-2 rounded-md border flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold ${
+                        rankNumber > 0
+                          ? rankBadgeStyles[rankNumber]
+                          : 'border-slate-300 bg-slate-50 text-slate-400'
+                      }">
+                        ${rankNumber > 0 ? `${rankNumber}순위` : '선택'}
+                      </span>
+                    `}
+
+                    <div class="flex-1 min-w-0">
+                      <p class="font-bold text-sm sm:text-base ${isSelected ? 'text-forest-950' : 'text-slate-900'}">
+                        ${opt.title}
+                      </p>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
+                        ${opt.desc}
+                      </p>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${hasEtc ? `
+              <div class="p-4 rounded-xl bg-forest-50 border border-forest-200 space-y-2 fade-in">
+                <label class="block text-xs sm:text-sm font-bold text-forest-900">
+                  기타 (직접 기재 — ${ranks.indexOf('8') + 1}순위 선택됨) <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="가장 필요했던 정책이나 현장 지원 내용을 적어 주십시오"
+                  value="${formData.q6_support_etc}"
+                  oninput="formData.q6_support_etc = this.value"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-forest-300 bg-white focus:border-forest-600 outline-none text-sm"
+                />
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- 답례품(커피 쿠폰) 발송용 연락처 입력 섹션 (선택 사항 · 패스 가능) -->
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 text-amber-800 text-base shrink-0">
+                  ☕
+                </span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">답례품(커피 쿠폰) 발송용 휴대전화 번호</h3>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">선택 사항</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">수령을 원치 않으시면 입력하지 않고 바로 제출하셔도 됩니다.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-rice-50/90 border border-rice-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1">
+              <p>
+                설문에 성실히 응답해 주신 분들께 감사의 뜻으로 <strong class="text-rice-900">모바일 커피 쿠폰</strong>을 발송해 드립니다.
+              </p>
+              <p class="text-xs text-slate-600">
+                • 입력하신 번호는 <strong>쿠폰 발송 목적으로만 사용된 후 발송 완료 즉시 영구 파기</strong>되며, 설문 응답 데이터와는 완전히 분리하여 처리됩니다.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <div class="relative flex-1">
+                <input
+                  id="reward-phone-input"
+                  type="tel"
+                  inputmode="tel"
+                  placeholder="010-0000-0000 (원치 않으면 비워 두세요)"
+                  value="${formData.reward_phone}"
+                  ${formData.reward_skip ? 'disabled' : ''}
+                  oninput="handlePhoneInput(this)"
+                  class="w-full px-4 py-3 rounded-xl border text-sm font-medium outline-none transition ${
+                    formData.reward_skip
+                      ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                      : 'bg-white border-slate-300 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20 text-slate-900'
+                  }"
+                />
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleRewardSkip()"
+                class="px-4 py-3 rounded-xl border-2 text-xs sm:text-sm font-bold shrink-0 transition flex items-center justify-center gap-2 cursor-pointer ${
+                  formData.reward_skip
+                    ? 'border-slate-700 bg-slate-800 text-white'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
+                }"
+              >
+                <span class="w-4 h-4 rounded border flex items-center justify-center text-[11px] ${formData.reward_skip ? 'border-white bg-white text-slate-900' : 'border-slate-400 text-transparent'}">✓</span>
+                <span>쿠폰 수령 안 함 (건너뛰기)</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 하단 이전 / 설문 제출 버튼 -->
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              onclick="goToStep(4)"
+              class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>이전 (8×8 표)</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="handleStep5Submit()"
+              class="flex-1 sm:flex-initial px-8 py-3.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>설문 제출하기</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // [Step 6] 제출 완료 화면
+    function renderStep6Complete() {
+      const stageObj = Q2_STAGES.find(s => s.value === formData.q2_stage);
+      const completedCount = getCompletedMatrixCount();
+      const unknownCount = Object.values(formData.dematel).filter(v => v === '9').length;
+      const yearLabel = getRefYearPhrase();
+
+      let supportSummaryText = '-';
+      if (formData.q6_support_none) {
+        supportSummaryText = '특별히 필요했던 지원이 없었음';
+      } else if (formData.q6_support_ranks.length > 0) {
+        supportSummaryText = formData.q6_support_ranks.map((val, idx) => {
+          const obj = Q6_SUPPORT_OPTIONS.find(o => o.value === val);
+          const label = obj ? (val === '8' && formData.q6_support_etc.trim() ? `기타(${formData.q6_support_etc.trim()})` : obj.title) : val;
+          return `${idx + 1}순위: ${label}`;
+        }).join(' / ');
+      }
+
+      const hasRewardPhone = !formData.reward_skip && formData.reward_phone.trim().length > 0;
+
+      if (submissionStatus === 'submitting') {
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-10 sm:p-14 text-center space-y-4 fade-in">
+            <div class="w-12 h-12 border-4 border-forest-200 border-t-forest-700 rounded-full animate-spin mx-auto"></div>
+            <h2 class="text-xl font-bold text-slate-900">응답 데이터를 연구실 서버로 안전하게 전송하고 있습니다...</h2>
+            <p class="text-sm text-slate-500">잠시만 기다려 주십시오. 창을 닫지 마세요.</p>
+          </div>
+        `;
+      }
+
+      const isError = submissionStatus === 'error';
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+            <div class="${isError ? 'bg-amber-700' : 'bg-forest-700'} px-6 py-8 text-center text-white space-y-2">
+              <div class="w-14 h-14 rounded-full bg-white/15 mx-auto flex items-center justify-center mb-3">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <span class="inline-block px-3 py-0.5 rounded-full bg-black/20 text-white/90 text-xs font-semibold">
+                국립순천대학교 농업경제학과 농업정책연구실 · 본 조사
+              </span>
+              <h2 class="text-2xl font-bold pt-1">
+                ${isError ? '전송 상태를 다시 확인해 주세요' : '응답해 주셔서 감사합니다.'}
+              </h2>
+              <p class="text-white/90 text-sm max-w-lg mx-auto leading-relaxed">
+                ${isError
+                  ? '일시적인 네트워크 오류로 전송이 지연되었습니다. 아래 [다시 전송하기]를 누르시거나 백업 파일을 저장해 주세요.'
+                  : '귀하의 소중한 현장 경험과 판단은 식량작물 가족농의 원활한 영농승계를 돕는 정책 연구의 핵심 자료로 활용하겠습니다.'}
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              ${isError ? `
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div class="text-xs sm:text-sm text-rose-800">
+                    <strong>전송 오류 안내:</strong> ${submissionErrorMsg}
+                  </div>
+                  <button
+                    type="button"
+                    onclick="submitToGoogleSheets()"
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm shrink-0 cursor-pointer"
+                  >
+                    다시 전송하기
+                  </button>
+                </div>
+              ` : ''}
+
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">제출된 응답 요약</h3>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div class="bg-white p-3 rounded-lg border border-slate-200/80">
+                    <dt class="text-xs text-slate-500">응답자 및 영농지역</dt>
+                    <dd class="font-bold text-slate-900 mt-0.5">${formData.q1_age ? `만 ${formData.q1_age}세` : '미입력'} · ${formData.q1_sido || '-'} ${formData.q1_sigungu || ''}</dd>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-slate-200/80">
+                    <dt class="text-xs text-slate-500">기준 농사 및 재배면적</dt>
+                    <dd class="font-bold text-slate-900 mt-0.5">${yearLabel} · ${formData.q1_crop || '-'} ${formData.q1_area ? `(${formData.q1_area}${formData.q1_unit})` : ''}</dd>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-slate-200/80">
+                    <dt class="text-xs text-slate-500">승계 단계 및 8×8 영향 평가</dt>
+                    <dd class="font-bold text-forest-800 mt-0.5">${stageObj ? stageObj.shortTitle : '-'} · ${completedCount}/56칸 평가 완료 (판단 어려움: ${unknownCount}개)</dd>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-slate-200/80">
+                    <dt class="text-xs text-slate-500">가장 필요했던 지원 (우선순위)</dt>
+                    <dd class="font-bold text-rice-800 mt-0.5">${supportSummaryText}</dd>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-slate-200/80 sm:col-span-2">
+                    <dt class="text-xs text-slate-500">답례품(커피 쿠폰) 발송 연락처</dt>
+                    <dd class="font-bold ${hasRewardPhone ? 'text-forest-800' : 'text-slate-500'} mt-0.5">
+                      ${hasRewardPhone ? `${formData.reward_phone} (발송 완료 후 즉시 파기)` : '미입력 (쿠폰 수령 건너뜀)'}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onclick="downloadCodedCSV()"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-forest-300 bg-forest-50 hover:bg-forest-100 text-forest-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>내 응답 사본 백업 (.CSV 다운로드)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="goToStep(0)"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer"
+                >
+                  처음 화면으로 돌아가기
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // [Exit Screen] 미동의 또는 조사 대상 비해당 안내
+    function renderExitScreen() {
+      const isDecline = exitReason === 'decline';
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-8 sm:p-10 text-center space-y-5 fade-in">
+          <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 mx-auto flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">
+            ${isDecline ? '조사를 종료합니다.' : '본 조사의 응답 대상 기준에 해당하지 않습니다.'}
+          </h2>
+          <p class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+            ${isDecline
+              ? '귀하의 의사를 존중하며 설문을 마칩니다. 국립순천대학교 농업정책연구실 연구에 관심을 가져주셔서 감사합니다.'
+              : '이 조사는 <strong>만 18~50세</strong>로 <strong>식량작물(벼·맥류·두류·서류·잡곡)</strong> 농사의 승계 과정에 참여한 분을 대상으로 진행됩니다. 귀한 시간 내어 응답해 주셔서 감사합니다.'}
+          </p>
+          <div class="pt-3">
+            <button
+              type="button"
+              onclick="goToStep(${isDecline ? 0 : 1})"
+              class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+            >
+              이전 화면으로 돌아가 수정하기
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 공통 하단 이전/다음 내비게이션 버튼
+    function renderNavButtons(prevStep, nextHandlerStr) {
+      return `
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <button
+            type="button"
+            onclick="goToStep(${prevStep})"
+            class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>이전</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="${nextHandlerStr}"
+            class="flex-1 sm:flex-initial px-8 py-3.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>다음 단계로</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
+    // 전체 렌더링 라우터
+    function render() {
+      renderPreviewToolbar();
+      const container = document.getElementById('survey-app');
+
+      if (currentStep === 0) {
+        container.innerHTML = renderStep0();
+      } else if (currentStep === 1) {
+        container.innerHTML = renderStep1();
+      } else if (currentStep === 2) {
+        container.innerHTML = renderStep2();
+      } else if (currentStep === 3) {
+        container.innerHTML = renderStep3();
+      } else if (currentStep === 4) {
+        container.innerHTML = renderStep4Matrix();
+      } else if (currentStep === 5) {
+        container.innerHTML = renderStep5PolicySupport();
+      } else if (currentStep === 6) {
+        container.innerHTML = renderStep6Complete();
+      } else if (currentStep === -1) {
+        container.innerHTML = renderExitScreen();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderProgress();
+      render();
+    });
+  </script>
+</body>
+</html>
